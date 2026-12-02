@@ -24,9 +24,7 @@ return new class extends Migration
                 'pending',
                 'approved',
                 'rejected',
-            ])
-                ->default('pending')
-                ->after('profile_photo');
+            ])->default('pending')->after('profile_photo');
         });
     }
 

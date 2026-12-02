@@ -261,19 +261,20 @@
         <div class="absolute right-[9%] -top-5 circle-decoration
                     float-slow opacity-70"></div>
 
-        <a href="{{ route('home') }}"
-           class="block w-[80%] mx-auto h-[220px] bg-[#ffdd9a]
-                  rounded-xl shadow-[0_10px_10px_rgba(0,0,0,0.25)]
-                  overflow-hidden
-                  hover:scale-[1.01]
-                  hover:shadow-[0_15px_25px_rgba(0,0,0,0.18)]
-                  transition duration-300">
+       <a href="{{ route('home') }}"
+   class="block w-[80%] mx-auto h-[220px] bg-[#ffdd9a]
+          rounded-xl shadow-[0_10px_10px_rgba(0,0,0,0.25)]
+          overflow-hidden
+          hover:scale-[1.01]
+          hover:shadow-[0_15px_25px_rgba(0,0,0,0.18)]
+          transition duration-300">
 
-            <img src="{{ asset('images/createtopia-banner.png') }}"
-                 alt="CreateTopia"
-                 class="w-full h-full object-contain">
+    <img src="{{ asset('images/createtopia-banner.png') }}"
+         alt="CreateTopia"
+         class="relative  w-[150%] h-[150%]
+                object-cover">
 
-        </a>
+</a>
 
     </div>
 
@@ -291,8 +292,7 @@
 
         <p class="pixel-font text-[#62c9dc] text-sm leading-7
                   tracking-[3px] max-w-3xl mx-auto mt-4">
-            A little space for artists,
-            artworks, ideas and imagination.
+                Be Original, Creative of your own artwork.
         </p>
 
     </section>

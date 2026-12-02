@@ -66,7 +66,7 @@
         }
 
         .register-input:focus {
-            border-color: #72ccd2;
+            border-color: #ffffff;
             box-shadow:
                 0 0 0 3px
                 rgba(114, 204, 210, .16);
@@ -121,7 +121,7 @@
 
         /* ========================================= */
         /* LITTLE DECORATION */
-        /* ========================================= */
+        =========================================
 
         .floating-dot {
             animation:
@@ -249,11 +249,11 @@
                 <!-- STRAWBERRY 1 -->
 
                 <img
-                    src="{{ asset('images/strawberry.png') }}"
+                    src="{{ asset('images/chili.png') }}"
                     class="strawberry
                            absolute
-                           w-[58px]
-                           h-[58px]
+                           w-[60px]
+                           h-[120px]
                            object-contain
                            -right-2
                            top-7
@@ -265,11 +265,11 @@
                 <!-- STRAWBERRY 2 -->
 
                 <img
-                    src="{{ asset('images/strawberry.png') }}"
+                    src="{{ asset('images/cherry.png') }}"
                     class="strawberry
                            absolute
-                           w-[38px]
-                           h-[38px]
+                           w-[50px]
+                           h-[100px]
                            object-contain
                            left-3
                            bottom-6
@@ -287,7 +287,7 @@
                            w-3
                            h-3
                            rounded-full
-                           bg-[#ffd98e]
+                           bg-[#eeeeee]
                            top-16
                            left-7">
                 </div>
@@ -301,7 +301,7 @@
                            w-2
                            h-2
                            rounded-full
-                           bg-[#72ccd2]
+                           bg-[#ffffff]
                            right-10
                            bottom-20"
                     style="animation-delay: -.8s;">

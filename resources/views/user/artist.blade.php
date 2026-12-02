@@ -12,9 +12,9 @@
 
     <style>
 
-        body {
+        /* body {
             font-family: Georgia, serif;
-        }
+        } */
 
         /* FLOATING DECORATION */
 
@@ -112,40 +112,36 @@
              box-border">
 
 
-    <!-- =========================
-         NAVBAR
-    ========================== -->
+    <!-- ================= NAVBAR ================= -->
 
-    <nav class="w-full flex justify-center items-center gap-4 pt-10 pb-5">
+        <nav class="w-full flex justify-center items-center gap-4 pt-10 pb-5">
 
-        <a href="{{ route('user.home') }}"
-           class="text-[#e05252] text-xs hover:text-[#72ccd2] transition">
-            Home
-        </a>
+            <a href="{{ route('user.home') }}"
+               class="text-[#e05252] text-xs hover:text-[#72ccd2] transition">
+                Home
+            </a>
 
-        <a href="{{ route('user.arts') }}"
-           class="text-[#e05252] text-xs hover:text-[#72ccd2] transition">
-            Arts
-        </a>
+            <a href="{{ route('user.arts') }}"
+               class="text-[#e05252] text-xs hover:text-[#72ccd2] transition">
+                Arts
+            </a>
 
-        <a href="{{ route('user.artist') }}"
-           class="bg-[#72ccd2] text-white px-2 py-1 rounded text-xs
-                  hover:opacity-80 transition">
-            Artist
-        </a>
+            <a href="{{ route('user.artist') }}"
+               class="bg-[#72ccd2] text-white px-2 py-1 rounded text-xs shadow-sm">
+                Artist
+            </a>
 
-        <a href="{{ route('user.category') }}"
-           class="text-[#e05252] text-xs hover:text-[#72ccd2] transition">
-            Category
-        </a>
+            <a href="{{ route('user.category') }}"
+               class="text-[#e05252] text-xs hover:text-[#72ccd2] transition">
+                Category
+            </a>
 
-        <a href="{{ route('user.profile') }}"
-           class="text-[#e05252] text-xs hover:text-[#72ccd2] transition">
-            Profile
-        </a>
+            <a href="{{ route('user.profile') }}"
+               class="text-[#e05252] text-xs hover:text-[#72ccd2] transition">
+                Profile
+            </a>
 
-    </nav>
-
+        </nav>
 
 
     <!-- =========================
@@ -298,7 +294,7 @@
             <div class="text-4xl mb-3">🎨</div>
 
             <p class="text-[#9b8589] text-xs">
-                Artist tidak ditemukan.
+                Artist has not found.
             </p>
 
         </div>
@@ -401,9 +397,10 @@ function getArtistAvatarHtml(artist) {
 /* ==========================================
    ARTIST DATA — DARI DATABASE
 ==========================================
-   Data dikirim oleh ProfileController@artist() lewat
-   FrontendData::artists(), jadi di sini TIDAK PERLU
-   tahu nama kolom aslinya (id_user, foto_profil, ...).
+   Data artist dikirim oleh ArtistController@index()
+   lewat FrontendData::artists(), jadi di sini
+   TIDAK PERLU tahu nama kolom aslinya
+   (id_user, foto_profil, karyas_count, ...).
 
    Bentuk item yang dipakai renderArtists() di bawah:
    {

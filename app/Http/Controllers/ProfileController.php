@@ -38,25 +38,28 @@ class ProfileController extends Controller
      */
     public function home()
     {
-        return view('user.home', [
-            // Karya milik user yang sedang login.
-            'arts' => FrontendData::arts($this->ownArts()),
+        $arts = $this->allArts();
 
-            // Daftar SEMUA artist yang sudah approved, diurutkan
-            // dari yang paling banyak karya.
-            //
-            // PENTING: bagian "Most Uploaded Artists" di halaman
-            // ini sama seperti di beranda publik, yaitu
-            // menampilkan artist dari seluruh komunitas. Kalau
-            // yang dikirim cuma karya milik user sendiri,
-            // carouselnya hanya akan menampilkan satu kartu
-            // (yaitu user itu sendiri).
-            'artists' => FrontendData::artists(
-                User::approved()
-                    ->withCount('karyas')
-                    ->orderByDesc('karyas_count')
-                    ->get()
-            ),
+        // Daftar SEMUA artist yang sudah approved, diurutkan
+        // dari yang paling banyak karya.
+        //
+        // PENTING: bagian "Most Uploaded Artists" di halaman
+        // ini sama seperti di beranda publik, yaitu
+        // menampilkan artist dari seluruh komunitas. Kalau
+        // yang dikirim cuma karya milik user sendiri,
+        // carouselnya hanya akan menampilkan satu kartu
+        // (yaitu user itu sendiri).
+        $artists = User::approved()
+            ->withCount('karyas')
+            ->orderByDesc('karyas_count')
+            ->get();
+
+        return view('user.home', [
+            // Semua karya semua akun.
+            'arts' => $arts,
+            'artsData' => FrontendData::arts($arts),
+            'newestArts' => $arts->take(4),
+            'artists' => $artists,
         ]);
     }
 
@@ -66,7 +69,7 @@ class ProfileController extends Controller
     public function arts()
     {
         return view('user.arts', [
-            'arts' => FrontendData::arts($this->ownArts()),
+            'arts' => FrontendData::arts($this->allArts()),
             'artistDirectory' => FrontendData::artistDirectory(
                 $this->artists()
             ),
@@ -92,7 +95,7 @@ class ProfileController extends Controller
         $categories = Kategori::all();
 
         return view('user.category', [
-            'arts' => FrontendData::arts($this->ownArts()),
+            'arts' => FrontendData::arts($this->allArts()),
 
             // Dipakai Blade untuk membuat tombol filter.
             'categories' => $categories,
@@ -100,6 +103,21 @@ class ProfileController extends Controller
             // Dipakai JavaScript untuk menandai tombol aktif.
             'categoryList' => FrontendData::categories($categories),
         ]);
+    }
+
+    /**
+     * Semua karya semua akun, terbaru dulu.
+     *
+     * with('user', 'kategori') wajib ada supaya FrontendData
+     * bisa mengisi nama artist & kategori tanpa query ulang.
+     *
+     * @return Collection<int, Karya>
+     */
+    private function allArts(): Collection
+    {
+        return Karya::with('user', 'kategori')
+            ->latest()
+            ->get();
     }
 
     /**

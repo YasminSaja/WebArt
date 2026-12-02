@@ -223,8 +223,8 @@
 
         <div class="relative mb-5">
 
-            <div class="floating absolute -left-2 -top-3 w-5 h-5
-                        rounded-full bg-[#ffd98e] opacity-70"></div>
+            {{-- <div class="floating absolute -left-2 -top-3 w-5 h-5
+                        rounded-full bg-[#ffd98e] opacity-70"></div> --}}
 
             <h1 class="relative text-[#ffd98e] text-3xl md:text-4xl font-bold">
                 Category

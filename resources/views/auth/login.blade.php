@@ -139,7 +139,7 @@
                             from-[#c83232]/30 via-transparent to-white/10
                             pointer-events-none"></div>
 
-                <img src="{{ asset('images/strawberry.png') }}"
+                <img src="{{ asset('images/strawberry2.png') }}"
                      class="strawberry-float absolute w-[65px] h-[65px]
                             object-contain -right-2 top-8 drop-shadow-lg"
                      alt="Strawberry">
@@ -151,9 +151,9 @@
                      alt="Strawberry">
 
                 <div class="floating-dot absolute w-3 h-3 rounded-full
-                            bg-[#ffd98e] top-20 left-7"></div>
+                            bg-[#ffffff] top-20 left-7"></div>
 
-                <div class="floating-dot absolute w-2 h-2 rounded-full
+                <div class="floating absolute w-2 h-2 rounded-full
                             bg-white right-12 bottom-20"
                      style="animation-delay: -1s;"></div>
 

@@ -147,6 +147,34 @@ it('halaman user home, arts, artist, dan category punya data', function () {
         ->assertSee('"nama_kategori":"Traditional"', false);
 });
 
+it('karya akun lain juga muncul di profile home arts dan category', function () {
+    $me = makeArtist(['name' => 'Akun Satu']);
+    $other = makeArtist(['name' => 'Akun Dua']);
+    $kategori = Kategori::firstOrCreate(['nama_kategori' => 'Digital']);
+
+    makeArtwork($me, 'Digital');
+
+    Karya::create([
+        'judul' => 'Karya Akun Dua',
+        'deskripsi' => 'Karya dari akun lain.',
+        'file_gambar' => 'karya/akun-dua.jpg',
+        'id_user' => $other->id_user,
+        'id_kategori' => $kategori->id_kategori,
+    ]);
+
+    $this->actingAs($me);
+
+    foreach ([
+        route('user.home'),
+        route('user.arts'),
+        route('user.category'),
+    ] as $url) {
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('Karya Akun Dua', false);
+    }
+});
+
 it('karya tanpa deskripsi tetap aman untuk pencarian javascript', function () {
     $artist = makeArtist(['name' => 'Yasmin Pratama']);
 
