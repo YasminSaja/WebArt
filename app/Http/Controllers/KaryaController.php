@@ -8,13 +8,10 @@ use App\Models\User;
 use App\Support\FrontendData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class KaryaController extends Controller
 {
-    /**
-     * Menampilkan semua karya.
-     */
     public function index()
     {
         $arts = Karya::with(['user', 'kategori'])
@@ -23,25 +20,17 @@ class KaryaController extends Controller
 
         $categories = Kategori::all();
 
-        // Dipakai JavaScript untuk modal artist (dari kartu karya).
         $artists = User::approved()
             ->withCount('karyas')
             ->get();
 
         return view('arts', [
-            // $categories dipakai Blade untuk membuat tombol filter.
             'categories' => $categories,
-
-            // Diumpan lewat FrontendData supaya isi kartu di
-            // JavaScript selalu konsisten dengan database.
             'artsData' => FrontendData::arts($arts),
             'artistDirectory' => FrontendData::artistDirectory($artists),
         ]);
     }
 
-    /**
-     * Menampilkan form upload karya.
-     */
     public function create()
     {
         $categories = Kategori::all();
@@ -50,7 +39,7 @@ class KaryaController extends Controller
     }
 
     /**
-     * Menyimpan karya baru.
+     * Menyimpan karya baru ke public/storage/karya.
      */
     public function store(Request $request)
     {
@@ -61,8 +50,20 @@ class KaryaController extends Controller
             'id_kategori' => 'required|exists:kategoris,id_kategori',
         ]);
 
-        $path = $request->file('file_gambar')
-            ->store('karya', 'public');
+        $directory = public_path('storage/karya');
+
+        if (!is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        $file = $request->file('file_gambar');
+
+        $filename = Str::uuid() . '.' .
+            strtolower($file->getClientOriginalExtension());
+
+        $file->move($directory, $filename);
+
+        $path = 'karya/' . $filename;
 
         Karya::create([
             'judul' => $request->judul,
@@ -85,9 +86,6 @@ class KaryaController extends Controller
             ->with('success', 'Artwork berhasil diupload.');
     }
 
-    /**
-     * Menampilkan detail satu karya.
-     */
     public function show($id)
     {
         $art = Karya::with(['user', 'kategori'])
@@ -98,9 +96,6 @@ class KaryaController extends Controller
         ]);
     }
 
-    /**
-     * Form edit karya.
-     */
     public function edit($id)
     {
         $art = Karya::with('kategori')->findOrFail($id);
@@ -114,18 +109,14 @@ class KaryaController extends Controller
                 'id' => $art->id_karya,
                 'title' => $art->judul,
                 'description' => $art->deskripsi,
-                'image' => $art->file_gambar
-                    ? Storage::url($art->file_gambar)
-                    : '',
-                // Form edit memakai nilai (string) id_kategori
-                // supaya cocok dengan <option value="...">
+                'image' => FrontendData::imageUrl($art->file_gambar),
                 'category' => (string) $art->id_kategori,
             ]],
         ]);
     }
 
     /**
-     * Mengubah karya.
+     * Memperbarui karya.
      */
     public function update(Request $request, $id)
     {
@@ -145,8 +136,24 @@ class KaryaController extends Controller
         ];
 
         if ($request->hasFile('file_gambar')) {
-            $data['file_gambar'] = $request->file('file_gambar')
-                ->store('karya', 'public');
+            $directory = public_path('storage/karya');
+
+            if (!is_dir($directory)) {
+                mkdir($directory, 0755, true);
+            }
+
+            $file = $request->file('file_gambar');
+
+            $filename = Str::uuid() . '.' .
+                strtolower($file->getClientOriginalExtension());
+
+            $file->move($directory, $filename);
+
+            // Simpan path baru.
+            $data['file_gambar'] = 'karya/' . $filename;
+
+            // Hapus foto lama setelah foto baru berhasil disimpan.
+            $this->deleteArtworkFile($art->file_gambar);
         }
 
         $art->update($data);
@@ -165,15 +172,28 @@ class KaryaController extends Controller
     }
 
     /**
-     * Menghapus karya.
+     * Menghapus file karya dari public/storage.
      */
+    private function deleteArtworkFile($path)
+    {
+        if (!$path) {
+            return;
+        }
+
+        $filePath = public_path(
+            'storage/' . ltrim($path, '/\\')
+        );
+
+        if (is_file($filePath)) {
+            unlink($filePath);
+        }
+    }
+
     public function destroy(Request $request, $id)
     {
         $art = Karya::findOrFail($id);
 
-        if ($art->file_gambar) {
-            Storage::disk('public')->delete($art->file_gambar);
-        }
+        $this->deleteArtworkFile($art->file_gambar);
 
         $art->delete();
 
