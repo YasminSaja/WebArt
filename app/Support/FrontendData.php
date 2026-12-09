@@ -75,7 +75,9 @@ class FrontendData
             // id_user -> artistId (dipakai untuk link ke /artist/{id})
             'artistId' => $art->id_user,
             'artist' => $art->user?->name ?? 'Unknown Artist',
-            'artistPhoto' => $art->user?->foto_profil,
+            'artistPhoto' => $art->user?->foto_profil
+                ? Storage::url($art->user->foto_profil)
+                : null,
 
             // id_kategori -> nama kategori (dipakai filter kategori)
             'category' => $art->kategori?->nama_kategori ?? 'Uncategorized',
@@ -140,7 +142,9 @@ class FrontendData
             'bio' => $artist->bio ?: 'CreateTopia artist.',
 
             // foto_profil -> URL, atau null kalau belum upload foto
-            'photo' => $artist->foto_profil,
+            'photo' => $artist->foto_profil
+                ? Storage::url($artist->foto_profil)
+                : null,
 
             // Jumlah karya (dari withCount('karyas'))
             'artworks' => $artworks,
@@ -189,7 +193,9 @@ class FrontendData
             $directory[$artist->id_user] = [
                 'name' => $artist->name ?? 'Artist',
                 'bio' => $artist->bio ?: '',
-                'image' => $artist->foto_profil ?? '',
+                'image' => $artist->foto_profil
+                    ? Storage::url($artist->foto_profil)
+                    : '',
             ];
         }
 
@@ -226,7 +232,9 @@ class FrontendData
         return [
             'name' => $user->name ?? 'Your Name',
             'bio' => $user->bio ?: 'Your bio goes here.',
-            'photo' => $user->foto_profil,
+            'photo' => $user->foto_profil
+                ? Storage::url($user->foto_profil)
+                : null,
         ];
     }
 }
