@@ -141,7 +141,7 @@ class ProfileController extends Controller
 
             $oldPhoto = $user->getAttribute($column);
 
-            $directory = public_path('storage/pp');
+            $directory = public_path('storage/profile_photos');
 
             if (!is_dir($directory)) {
                 mkdir($directory, 0755, true);
@@ -157,7 +157,7 @@ class ProfileController extends Controller
             // Simpan path foto baru ke database.
             $user->setAttribute(
                 $column,
-                'pp/' . $filename
+                'profile_photos/' . $filename
             );
 
             // Hapus foto lama setelah upload berhasil.
