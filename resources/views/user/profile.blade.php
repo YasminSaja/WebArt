@@ -2046,7 +2046,7 @@
             if (!confirmReset) return;
 
             fetch("{{ route('profile.reset') }}", {
-                method: 'DELETE',
+                method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
                     'Accept': 'application/json'

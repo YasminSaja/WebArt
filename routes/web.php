@@ -64,7 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
 
-    Route::delete('/profile/reset', [ProfileController::class, 'reset'])
+    Route::post('/profile/reset', [ProfileController::class, 'reset'])
         ->name('profile.reset');
 
     Route::delete('/arts/{id}', [KaryaController::class, 'destroy'])

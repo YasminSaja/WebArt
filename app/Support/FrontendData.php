@@ -8,7 +8,7 @@ use App\Models\User;
 
 class FrontendData
 {
-    private static function storageUrl(?string $path): ?string
+    public static function imageUrl(?string $path): ?string
     {
         if (!$path) {
             return null;
@@ -18,6 +18,11 @@ class FrontendData
         $cleanPath = preg_replace('#^/?storage/#', '', ltrim($path, '/'));
 
         return url('storage/' . $cleanPath);
+    }
+
+    private static function storageUrl(?string $path): ?string
+    {
+        return self::imageUrl($path);
     }
 
     public static function art(Karya $art): array
