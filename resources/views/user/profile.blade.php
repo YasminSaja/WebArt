@@ -1382,20 +1382,6 @@
                 </label>
 
 
-                {{--
-                    Opsi dropdown diambil dari tabel `kategoris`
-                    (dikirim controller sebagai $categories).
-
-                    Dulu hanya ada 2 opsi yang ditulis manual
-                    ("Digital" dan "Traditional"), padahal
-                    database punya 7 kategori. Akibatnya karya
-                    dengan kategori lain (mis. "Sculpture")
-                    tidak bisa dipilih, dan kode
-                    .value = art.category yang tidak ada di
-                    dalam daftar opsi akan DIABAIKAN diam-diam
-                    sehingga dropdown tampak "melompat" ke
-                    kategori yang salah.
-                --}}
                 <select
                     id="editCategory"
                     class="w-full
@@ -1648,27 +1634,6 @@
 
     <script>
 
-
-        // =================================================
-        // PROFILE DATA — DARI DATABASE
-        // =================================================
-        //
-        // $user dikirim oleh ProfileController@show() lewat
-        // FrontendData::profileUser(). Isinya:
-        //
-        //     { name, bio, photo }
-        //
-        // -> name  = kolom `name` di tabel users
-        // -> bio   = kolom `bio`
-        // -> photo = foto_profil, sudah jadi URL
-        //
-        // Kalau user belum isi bio, FrontendData sudah
-        // memberi teks cadangan, jadi di sini tidak perlu
-        // cek null lagi.
-        //
-        // =================================================
-
-
         const currentUser = @json($user);
 
 
@@ -1681,14 +1646,8 @@
             currentUser.name &&
             currentUser.name.trim() !== ""
         ) {
-
-            document
-                .getElementById("profileName")
-                .textContent =
-                currentUser.name;
-
+            document.getElementById("profileName").textContent = currentUser.name;
         }
-
 
 
         // =================================================
@@ -1700,14 +1659,8 @@
             currentUser.bio &&
             currentUser.bio.trim() !== ""
         ) {
-
-            document
-                .getElementById("profileBio")
-                .textContent =
-                currentUser.bio;
-
+            document.getElementById("profileBio").textContent = currentUser.bio;
         }
-
 
 
         // =================================================
@@ -1715,70 +1668,25 @@
         // =================================================
 
         if (currentUser && currentUser.photo) {
+            const image = document.getElementById("profileImage");
+            const placeholder = document.getElementById("profileImagePlaceholder");
 
-            const image =
-                document.getElementById(
-                    "profileImage"
-                );
-
-
-            const placeholder =
-                document.getElementById(
-                    "profileImagePlaceholder"
-                );
-
-
-            image.src =
-                currentUser.photo;
-
-
-            image.classList.remove(
-                "hidden"
-            );
-
-
-            placeholder.classList.add(
-                "hidden"
-            );
-
+            image.src = currentUser.photo;
+            image.classList.remove("hidden");
+            placeholder.classList.add("hidden");
         }
-
 
 
         // =================================================
         // USER ARTS — DARI DATABASE
         // =================================================
-        //
-        // $arts dikirim oleh ProfileController@show() lewat
-        // FrontendData::arts(). Bentuk tiap item:
-        //
-        //     { id, title, description, image,
-        //       artist, artistId, artistPhoto, category, date }
-        //
-        // Kalau nanti butuh ubah bentuk data ini, ubah di
-        // app/Support/FrontendData.php — bukan di file ini.
-        //
-        // =================================================
-
 
         let userArts = @json($arts);
 
-
-        const artsContainer =
-            document.getElementById(
-                "artsContainer"
-            );
-
-
-        const emptyArts =
-            document.getElementById(
-                "emptyArts"
-            );
-
-
+        const artsContainer = document.getElementById("artsContainer");
+        const emptyArts = document.getElementById("emptyArts");
 
         renderArts();
-
 
 
         // =================================================
@@ -1786,228 +1694,82 @@
         // =================================================
 
         function renderArts() {
-
             artsContainer.innerHTML = "";
 
-
-            if (
-                userArts.length === 0
-            ) {
-
-                emptyArts.classList.remove(
-                    "hidden"
-                );
-
+            if (userArts.length === 0) {
+                emptyArts.classList.remove("hidden");
                 return;
-
             }
 
+            emptyArts.classList.add("hidden");
 
-            emptyArts.classList.add(
-                "hidden"
-            );
-
-
-            userArts.forEach(
-                function(art, index) {
-
-                    createArtCard(
-                        art,
-                        index
-                    );
-
-                }
-            );
-
+            userArts.forEach(function(art, index) {
+                createArtCard(art, index);
+            });
         }
-
 
 
         // =================================================
         // CREATE ART CARD
         // =================================================
 
-        function createArtCard(
-            art,
-            index
-        ) {
-
-            const card =
-                document.createElement(
-                    "article"
-                );
-
+        function createArtCard(art, index) {
+            const card = document.createElement("article");
 
             card.className =
                 "art-card bg-white border border-[#eadde1] rounded-xl overflow-hidden shadow-sm";
 
-
-
             card.innerHTML = `
-
-                <!-- ================================= -->
-                <!-- IMAGE -->
-                <!-- ================================= -->
-
                 <div
-                    class="relative
-                           w-full
-                           h-56
-                           bg-[#fff8ee]
-                           overflow-hidden
-                           cursor-pointer"
+                    class="relative w-full h-56 bg-[#fff8ee] overflow-hidden cursor-pointer"
                     onclick="openArtDetail(${index})"
                 >
-
                     <img
                         src="${art.image || ""}"
                         alt="${escapeHTML(art.title || "Artwork")}"
-                        class="art-image
-                               w-full
-                               h-full
-                               object-cover"
+                        class="art-image w-full h-full object-cover"
                     >
-
-
-                    <!-- CATEGORY BADGE -->
 
                     <span
-                        class="absolute
-                               top-3
-                               left-3
-                               px-2
-                               py-1
-                               rounded-full
-                               bg-white/90
-                               backdrop-blur
-                               text-[8px]
-                               text-[#5ca9b1]
-                               shadow-sm"
+                        class="absolute top-3 left-3 px-2 py-1 rounded-full bg-white/90 backdrop-blur text-[8px] text-[#5ca9b1] shadow-sm"
                     >
-
-                        ${escapeHTML(
-                            art.category || "Art"
-                        )}
-
+                        ${escapeHTML(art.category || "Art")}
                     </span>
-
                 </div>
 
-
-
-                <!-- ================================= -->
-                <!-- CONTENT -->
-                <!-- ================================= -->
-
                 <div class="p-4">
-
-
-                    <!-- TITLE + SETTINGS -->
-
-                    <div
-                        class="flex
-                               items-start
-                               justify-between
-                               gap-2"
-                    >
-
+                    <div class="flex items-start justify-between gap-2">
                         <h3
-                            class="font-serif
-                                   font-bold
-                                   text-[#d65362]
-                                   text-lg
-                                   uppercase
-                                   cursor-pointer
-                                   hover:text-[#72aeb5]
-                                   transition"
+                            class="font-serif font-bold text-[#d65362] text-lg uppercase cursor-pointer hover:text-[#72aeb5] transition"
                             onclick="openArtDetail(${index})"
                         >
-
-                            ${escapeHTML(
-                                art.title ||
-                                "Untitled"
-                            )}
-
+                            ${escapeHTML(art.title || "Untitled")}
                         </h3>
-
-
-                        <!-- SETTINGS -->
 
                         <button
                             onclick="event.stopPropagation(); openArtSettings(${index})"
-                            class="w-7
-                                   h-7
-                                   flex
-                                   items-center
-                                   justify-center
-                                   rounded-full
-                                   text-[#d65362]
-                                   bg-[#fff1f3]
-                                   hover:bg-[#72ccd2]
-                                   hover:text-white
-                                   hover:rotate-45
-                                   transition
-                                   text-sm"
+                            class="w-7 h-7 flex items-center justify-center rounded-full text-[#d65362] bg-[#fff1f3] hover:bg-[#72ccd2] hover:text-white hover:rotate-45 transition text-sm"
                             title="Art settings"
                         >
-
                             ⚙
-
                         </button>
-
                     </div>
 
-
-
-                    <!-- DESCRIPTION -->
-
-                    <p
-                        class="text-xs
-                               text-gray-500
-                               mt-2
-                               line-clamp-3"
-                    >
-
-                        ${escapeHTML(
-                            art.description ||
-                            "No description."
-                        )}
-
+                    <p class="text-xs text-gray-500 mt-2 line-clamp-3">
+                        ${escapeHTML(art.description || "No description.")}
                     </p>
-
-
-
-                    <!-- EDIT -->
 
                     <button
                         onclick="event.stopPropagation(); editArt(${index})"
-                        class="w-full
-                               h-[28px]
-                               mt-4
-                               rounded-full
-                               bg-[#72ccd2]
-                               text-white
-                               text-[9px]
-                               hover:opacity-80
-                               hover:-translate-y-0.5
-                               transition"
+                        class="w-full h-[28px] mt-4 rounded-full bg-[#72ccd2] text-white text-[9px] hover:opacity-80 hover:-translate-y-0.5 transition"
                     >
-
                         ✎ Edit
-
                     </button>
-
                 </div>
-
             `;
 
-
-            artsContainer.appendChild(
-                card
-            );
-
+            artsContainer.appendChild(card);
         }
-
 
 
         // =================================================
@@ -2016,294 +1778,80 @@
 
         let currentArtIndex = 0;
 
-
         function openArtDetail(index) {
-
-            currentArtIndex =
-                index;
-
-
+            currentArtIndex = index;
             showArt();
 
-
-            const modal =
-                document.getElementById(
-                    "artDetail"
-                );
-
-
-            modal.classList.remove(
-                "hidden"
-            );
-
-
-            modal.classList.add(
-                "flex"
-            );
-
-
-            document.body.classList.add(
-                "overflow-hidden"
-            );
-
+            const modal = document.getElementById("artDetail");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.classList.add("overflow-hidden");
         }
-
-
-
-        // =================================================
-        // SHOW ART DETAIL
-        // =================================================
 
         function showArt() {
-
-            const art =
-                userArts[
-                    currentArtIndex
-                ];
-
-
+            const art = userArts[currentArtIndex];
             if (!art) return;
 
+            document.getElementById("detailImage").src = art.image || "";
+            document.getElementById("detailTitle").textContent = art.title || "Untitled";
+            document.getElementById("detailDescription").textContent = art.description || "No description.";
+            document.getElementById("detailCategory").textContent = art.category || "Art";
 
-            document
-                .getElementById(
-                    "detailImage"
-                )
-                .src =
-                art.image || "";
+            const creator = art.artist || "Unknown Artist";
+            document.getElementById("detailCreator").textContent = creator;
 
-
-            document
-                .getElementById(
-                    "detailTitle"
-                )
-                .textContent =
-                art.title ||
-                "Untitled";
-
-
-            document
-                .getElementById(
-                    "detailDescription"
-                )
-                .textContent =
-                art.description ||
-                "No description.";
-
-
-            document
-                .getElementById(
-                    "detailCategory"
-                )
-                .textContent =
-                art.category ||
-                "Art";
-
-
-
-            // =========================================
-            // CREATOR
-            // =========================================
-            //
-            // CATATAN: dulu baris ini memakai `savedName`,
-            // tapi variabel itu tidak pernah dideklarasikan
-            // di file ini, jadi Chrome hasilnya:
-            //     ReferenceError: savedName is not defined
-            // FrontendData sudah memberi `art.artist` sebagai
-            // nama pembuat karya, jadi cukup pakai itu.
-
-            const creator =
-                art.artist ||
-                "Unknown Artist";
-
-
-            const creatorButton =
-                document.getElementById(
-                    "detailCreator"
-                );
-
-
-            creatorButton.textContent =
-                creator;
-
-
-
-            // =========================================
-            // DATE
-            // =========================================
-
-            let dateText =
-                "Unknown date";
-
-
+            let dateText = "Unknown date";
             if (art.date) {
-
-                const date =
-                    new Date(
-                        art.date
-                    );
-
-
-                dateText =
-                    date.toLocaleDateString(
-                        "en-GB",
-                        {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric"
-                        }
-                    );
-
+                const date = new Date(art.date);
+                dateText = date.toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric"
+                });
             }
+            document.getElementById("detailDate").textContent = dateText;
 
+            const previousButton = document.getElementById("previousArt");
+            const nextButton = document.getElementById("nextArt");
 
-            document
-                .getElementById(
-                    "detailDate"
-                )
-                .textContent =
-                dateText;
-
-
-
-            // =========================================
-            // ARROWS
-            // =========================================
-
-            const previousButton =
-                document.getElementById(
-                    "previousArt"
-                );
-
-
-            const nextButton =
-                document.getElementById(
-                    "nextArt"
-                );
-
-
-            if (
-                userArts.length <= 1
-            ) {
-
-                previousButton.classList.add(
-                    "hidden"
-                );
-
-                nextButton.classList.add(
-                    "hidden"
-                );
-
+            if (userArts.length <= 1) {
+                previousButton.classList.add("hidden");
+                nextButton.classList.add("hidden");
                 return;
-
             }
 
+            previousButton.classList.remove("hidden");
+            nextButton.classList.remove("hidden");
 
-            previousButton.classList.remove(
-                "hidden"
-            );
-
-
-            nextButton.classList.remove(
-                "hidden"
-            );
-
-
-            if (
-                currentArtIndex === 0
-            ) {
-
-                previousButton.classList.add(
-                    "hidden"
-                );
-
+            if (currentArtIndex === 0) {
+                previousButton.classList.add("hidden");
             }
 
-
-            if (
-                currentArtIndex ===
-                userArts.length - 1
-            ) {
-
-                nextButton.classList.add(
-                    "hidden"
-                );
-
+            if (currentArtIndex === userArts.length - 1) {
+                nextButton.classList.add("hidden");
             }
-
         }
-
-
-
-        // =================================================
-        // NEXT ART
-        // =================================================
 
         function nextArt() {
-
-            if (
-                currentArtIndex <
-                userArts.length - 1
-            ) {
-
+            if (currentArtIndex < userArts.length - 1) {
                 currentArtIndex++;
-
                 showArt();
-
             }
-
         }
-
-
-
-        // =================================================
-        // PREVIOUS ART
-        // =================================================
 
         function previousArt() {
-
-            if (
-                currentArtIndex > 0
-            ) {
-
+            if (currentArtIndex > 0) {
                 currentArtIndex--;
-
                 showArt();
-
             }
-
         }
-
-
-
-        // =================================================
-        // CLOSE ART DETAIL
-        // =================================================
 
         function closeArtDetail() {
-
-            const modal =
-                document.getElementById(
-                    "artDetail"
-                );
-
-
-            modal.classList.add(
-                "hidden"
-            );
-
-
-            modal.classList.remove(
-                "flex"
-            );
-
-
-            document.body.classList.remove(
-                "overflow-hidden"
-            );
-
+            const modal = document.getElementById("artDetail");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
         }
-
 
 
         // =================================================
@@ -2312,325 +1860,90 @@
 
         let editingArtIndex = null;
 
-
         function editArt(index) {
-
-            const art =
-                userArts[index];
-
-
+            const art = userArts[index];
             if (!art) return;
 
+            editingArtIndex = index;
 
-            editingArtIndex =
-                index;
+            document.getElementById("editImagePreview").src = art.image || "";
+            document.getElementById("editTitle").value = art.title || "";
+            document.getElementById("editDescription").value = art.description || "";
 
-
-            document
-                .getElementById(
-                    "editImagePreview"
-                )
-                .src =
-                art.image || "";
-
-
-            document
-                .getElementById(
-                    "editTitle"
-                )
-                .value =
-                art.title || "";
-
-
-            document
-                .getElementById(
-                    "editDescription"
-                )
-                .value =
-                art.description || "";
-
-
-            /* Pilih kategori yang sedang dipakai karya ini.
-
-               Di sini nilai <option> adalah NAMA kategori
-               (bukan id), jadi cocok dengan art.category
-               yang dikirim FrontendData::art().
-
-               Kalau nama kategori tidak ada di daftar opsi,
-               .value diisi string kosong supaya select
-               menampilkan kategori pertama, bukan diam-diam
-               menampilkan kategori yang salah. */
-            const editCategorySelect =
-                document.getElementById("editCategory");
-
+            const editCategorySelect = document.getElementById("editCategory");
             editCategorySelect.value =
-                Array.from(editCategorySelect.options)
-                    .some(o => o.value === art.category)
-                        ? art.category
-                        : "";
+                Array.from(editCategorySelect.options).some(o => o.value === art.category)
+                    ? art.category
+                    : "";
 
+            document.getElementById("editImage").value = "";
 
-            document
-                .getElementById(
-                    "editImage"
-                )
-                .value = "";
-
-
-            const modal =
-                document.getElementById(
-                    "editArtModal"
-                );
-
-
-            modal.classList.remove(
-                "hidden"
-            );
-
-
-            modal.classList.add(
-                "flex"
-            );
-
-
-            document.body.classList.add(
-                "overflow-hidden"
-            );
-
+            const modal = document.getElementById("editArtModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.classList.add("overflow-hidden");
         }
 
-
-
-        // =================================================
-        // PREVIEW EDIT IMAGE
-        // =================================================
-
-        function previewEditImage(
-            event
-        ) {
-
-            const file =
-                event.target.files[0];
-
-
+        function previewEditImage(event) {
+            const file = event.target.files[0];
             if (!file) return;
 
-
-            const reader =
-                new FileReader();
-
-
-            reader.onload =
-                function(e) {
-
-                    document
-                        .getElementById(
-                            "editImagePreview"
-                        )
-                        .src =
-                        e.target.result;
-
-                };
-
-
-            reader.readAsDataURL(
-                file
-            );
-
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById("editImagePreview").src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
-
-
-
-        // =================================================
-        // SAVE EDITED ART
-        // =================================================
-        //
-        // DATABASE NANTI:
-        //
-        // Di sini nantinya:
-        //
-        // UPDATE arts
-        // WHERE id = ...
-        //
-        // =================================================
 
         function saveEditedArt() {
+            if (editingArtIndex === null) return;
 
-            if (
-                editingArtIndex === null
-            ) return;
-
-
-            const title =
-                document
-                    .getElementById(
-                        "editTitle"
-                    )
-                    .value
-                    .trim();
-
-
-            const description =
-                document
-                    .getElementById(
-                        "editDescription"
-                    )
-                    .value
-                    .trim();
-
-
-            const category =
-                document
-                    .getElementById(
-                        "editCategory"
-                    )
-                    .value;
-
+            const title = document.getElementById("editTitle").value.trim();
+            const description = document.getElementById("editDescription").value.trim();
+            const category = document.getElementById("editCategory").value;
 
             if (!title) {
-
-                alert(
-                    "Art Name belum diisi."
-                );
-
+                alert("Art Name belum diisi.");
                 return;
-
             }
-
 
             if (!description) {
-
-                alert(
-                    "Description belum diisi."
-                );
-
+                alert("Description belum diisi.");
                 return;
-
             }
 
+            const art = userArts[editingArtIndex];
+            art.title = title;
+            art.description = description;
+            art.category = category;
 
-            const art =
-                userArts[
-                    editingArtIndex
-                ];
-
-
-            art.title =
-                title;
-
-
-            art.description =
-                description;
-
-
-            art.category =
-                category;
-
-
-            const file =
-                document
-                    .getElementById(
-                        "editImage"
-                    )
-                    .files[0];
-
+            const file = document.getElementById("editImage").files[0];
 
             if (file) {
-
-                const reader =
-                    new FileReader();
-
-
-                reader.onload =
-                    function(e) {
-
-                        art.image =
-                            e.target.result;
-
-
-                        finishSaveArt();
-
-                    };
-
-
-                reader.readAsDataURL(
-                    file
-                );
-
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    art.image = e.target.result;
+                    finishSaveArt();
+                };
+                reader.readAsDataURL(file);
             } else {
-
                 finishSaveArt();
-
             }
-
         }
-
-
-
-        // =================================================
-        // FINISH SAVE
-        // =================================================
 
         function finishSaveArt() {
-
-            // TODO: simpan ke database, lalu reload halaman
-            // supaya data kembali dari server.
-            // Contoh:
-            //     fetch('{{ route('profile.art.store') }}', {
-            //         method: 'POST',
-            //         headers: {
-            //             'Content-Type': 'application/json',
-            //             'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            //         },
-            //         body: JSON.stringify(artPayload)
-            //     }).then(() => window.location.reload());
-
             closeEditArt();
-
-
             renderArts();
-
-
-            alert(
-                "Art berhasil diperbarui!"
-            );
-
+            alert("Art berhasil diperbarui!");
         }
-
-
-
-        // =================================================
-        // CLOSE EDIT ART
-        // =================================================
 
         function closeEditArt() {
-
-            const modal =
-                document.getElementById(
-                    "editArtModal"
-                );
-
-
-            modal.classList.add(
-                "hidden"
-            );
-
-
-            modal.classList.remove(
-                "flex"
-            );
-
-
-            document.body.classList.remove(
-                "overflow-hidden"
-            );
-
-
-            editingArtIndex =
-                null;
-
+            const modal = document.getElementById("editArtModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
+            editingArtIndex = null;
         }
-
 
 
         // =================================================
@@ -2638,71 +1951,40 @@
         // =================================================
 
         function openArtSettings(index) {
-
-            const art =
-                userArts[index];
-
-
+            const art = userArts[index];
             if (!art) return;
 
+            document.getElementById("settingsArtName").textContent = art.title || "Untitled";
 
-            document
-                .getElementById(
-                    "settingsArtName"
-                )
-                .textContent =
-                art.title ||
-                "Untitled";
+            const modal = document.getElementById("artSettingsModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.classList.add("overflow-hidden");
 
+            document.getElementById("settingsEditButton").onclick = function() {
+                closeArtSettings();
+                editArt(index);
+            };
 
-            const modal =
-                document.getElementById(
-                    "artSettingsModal"
-                );
+            document.getElementById("settingsDeleteButton").onclick = function() {
+                deleteArt(index);
+            };
+        }
 
-
-            modal.classList.remove(
-                "hidden"
-            );
-
-
-            modal.classList.add(
-                "flex"
-            );
-
-
-            document.body.classList.add(
-                "overflow-hidden"
-            );
+        function closeArtSettings() {
+            const modal = document.getElementById("artSettingsModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
+        }
 
 
-
-            // =========================================
-            // EDIT BUTTON
-            // =========================================
-
-            document
-                .getElementById(
-                    "settingsEditButton"
-                )
-                .onclick =
-                function() {
-
-                    closeArtSettings();
-
-                    editArt(index);
-
-                };
-
-
-// =================================================
+        // =================================================
         // DELETE ART
         // =================================================
 
         function deleteArt(index) {
-
             const art = userArts[index];
-
             if (!art) return;
 
             const confirmDelete = confirm(
@@ -2730,100 +2012,7 @@
             .catch(() => {
                 alert("Terjadi kesalahan saat menghapus art.");
             });
-
         }
-
-
-
-        // =================================================
-        // CLOSE ART SETTINGS
-        // =================================================
-
-        function closeArtSettings() {
-
-            const modal =
-                document.getElementById(
-                    "artSettingsModal"
-                );
-
-
-            modal.classList.add(
-                "hidden"
-            );
-
-
-            modal.classList.remove(
-                "flex"
-            );
-
-
-            document.body.classList.remove(
-                "overflow-hidden"
-            );
-
-        }
-
-
-
-        // =================================================
-        // DELETE ART
-        // =================================================
-        //
-        // DATABASE NANTI:
-        //
-        // DELETE FROM arts
-        // WHERE id = ...
-        //
-        // =================================================
-
-        function deleteArt(index) {
-
-            const art =
-                userArts[index];
-
-
-            if (!art) return;
-
-
-            const confirmDelete =
-                confirm(
-                    'Delete "' +
-                    (
-                        art.title ||
-                        "Untitled"
-                    ) +
-                    '"?'
-                );
-
-
-            if (!confirmDelete) return;
-
-
-            userArts.splice(
-                index,
-                1
-            );
-
-
-            // TODO: hapus juga di database, lalu reload halaman.
-            // Contoh:
-            //     fetch(`/profile/arts/${deletedId}`, {
-            //         method: 'DELETE',
-            //         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
-            //     }).then(() => window.location.reload());
-
-            closeArtSettings();
-
-
-            renderArts();
-
-
-            alert(
-                "Art berhasil dihapus."
-            );
-
-        }
-
 
 
         // =================================================
@@ -2831,65 +2020,25 @@
         // =================================================
 
         function toggleSettings() {
-
-            const menu =
-                document.getElementById(
-                    "settingsMenu"
-                );
-
-
-            menu.classList.toggle(
-                "hidden"
-            );
-
+            const menu = document.getElementById("settingsMenu");
+            menu.classList.toggle("hidden");
         }
 
+        document.addEventListener("click", function(event) {
+            const menu = document.getElementById("settingsMenu");
+            const button = event.target.closest("button");
 
-
-        // =================================================
-        // CLOSE SETTINGS WHEN CLICK OUTSIDE
-        // =================================================
-
-        document.addEventListener(
-            "click",
-            function(event) {
-
-                const menu =
-                    document.getElementById(
-                        "settingsMenu"
-                    );
-
-
-                const button =
-                    event.target.closest(
-                        "button"
-                    );
-
-
-                if (
-                    !menu.contains(
-                        event.target
-                    ) &&
-                    !button
-                ) {
-
-                    menu.classList.add(
-                        "hidden"
-                    );
-
-                }
-
+            if (!menu.contains(event.target) && !button) {
+                menu.classList.add("hidden");
             }
-        );
+        });
 
 
-
-       // =================================================
+        // =================================================
         // RESET PROFILE + ALL ARTS
         // =================================================
 
         function resetEverything() {
-
             const confirmReset = confirm(
                 "Reset profile dan semua art?\n\nSemua data profile dan karya akan dihapus."
             );
@@ -2913,9 +2062,7 @@
             .catch(() => {
                 alert("Terjadi kesalahan saat mereset profile.");
             });
-
         }
-
 
 
         // =================================================
@@ -2923,7 +2070,6 @@
         // =================================================
 
         function logout() {
-
             const confirmLogout = confirm(
                 "Are you sure you want to logout?"
             );
@@ -2940,191 +2086,65 @@
             .finally(() => {
                 window.location.href = "{{ route('login') }}";
             });
-
         }
-
 
 
         // =================================================
         // CLICK OUTSIDE MODAL
         // =================================================
 
-        document
-            .getElementById(
-                "editArtModal"
-            )
-            .addEventListener(
-                "click",
-                function(event) {
+        document.getElementById("editArtModal").addEventListener("click", function(event) {
+            if (event.target === this) {
+                closeEditArt();
+            }
+        });
 
-                    if (
-                        event.target ===
-                        this
-                    ) {
+        document.getElementById("artSettingsModal").addEventListener("click", function(event) {
+            if (event.target === this) {
+                closeArtSettings();
+            }
+        });
 
-                        closeEditArt();
-
-                    }
-
-                }
-            );
-
-
-
-        document
-            .getElementById(
-                "artSettingsModal"
-            )
-            .addEventListener(
-                "click",
-                function(event) {
-
-                    if (
-                        event.target ===
-                        this
-                    ) {
-
-                        closeArtSettings();
-
-                    }
-
-                }
-            );
-
-
-
-        document
-            .getElementById(
-                "artDetail"
-            )
-            .addEventListener(
-                "click",
-                function(event) {
-
-                    if (
-                        event.target ===
-                        this
-                    ) {
-
-                        closeArtDetail();
-
-                    }
-
-                }
-            );
-
+        document.getElementById("artDetail").addEventListener("click", function(event) {
+            if (event.target === this) {
+                closeArtDetail();
+            }
+        });
 
 
         // =================================================
         // KEYBOARD
         // =================================================
 
-        document.addEventListener(
-            "keydown",
-            function(event) {
+        document.addEventListener("keydown", function(event) {
+            const detail = document.getElementById("artDetail");
+            const editModal = document.getElementById("editArtModal");
+            const settingsModal = document.getElementById("artSettingsModal");
 
-                const detail =
-                    document.getElementById(
-                        "artDetail"
-                    );
-
-
-                const editModal =
-                    document.getElementById(
-                        "editArtModal"
-                    );
-
-
-                const settingsModal =
-                    document.getElementById(
-                        "artSettingsModal"
-                    );
-
-
-                // =========================================
-                // ESC
-                // =========================================
-
-                if (
-                    event.key ===
-                    "Escape"
-                ) {
-
-                    if (
-                        !editModal.classList.contains(
-                            "hidden"
-                        )
-                    ) {
-
-                        closeEditArt();
-
-                        return;
-
-                    }
-
-
-                    if (
-                        !settingsModal.classList.contains(
-                            "hidden"
-                        )
-                    ) {
-
-                        closeArtSettings();
-
-                        return;
-
-                    }
-
-
-                    if (
-                        !detail.classList.contains(
-                            "hidden"
-                        )
-                    ) {
-
-                        closeArtDetail();
-
-                        return;
-
-                    }
-
+            if (event.key === "Escape") {
+                if (!editModal.classList.contains("hidden")) {
+                    closeEditArt();
+                    return;
                 }
-
-
-                // =========================================
-                // ARROW
-                // =========================================
-
-                if (
-                    !detail.classList.contains(
-                        "hidden"
-                    )
-                ) {
-
-                    if (
-                        event.key ===
-                        "ArrowRight"
-                    ) {
-
-                        nextArt();
-
-                    }
-
-
-                    if (
-                        event.key ===
-                        "ArrowLeft"
-                    ) {
-
-                        previousArt();
-
-                    }
-
+                if (!settingsModal.classList.contains("hidden")) {
+                    closeArtSettings();
+                    return;
                 }
-
+                if (!detail.classList.contains("hidden")) {
+                    closeArtDetail();
+                    return;
+                }
             }
-        );
 
+            if (!detail.classList.contains("hidden")) {
+                if (event.key === "ArrowRight") {
+                    nextArt();
+                }
+                if (event.key === "ArrowLeft") {
+                    previousArt();
+                }
+            }
+        });
 
 
         // =================================================
@@ -3132,19 +2152,9 @@
         // =================================================
 
         function escapeHTML(text) {
-
-            const div =
-                document.createElement(
-                    "div"
-                );
-
-
-            div.textContent =
-                text || "";
-
-
+            const div = document.createElement("div");
+            div.textContent = text || "";
             return div.innerHTML;
-
         }
 
     </script>
