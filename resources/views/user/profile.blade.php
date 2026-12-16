@@ -2695,21 +2695,41 @@
                 };
 
 
+// =================================================
+        // DELETE ART
+        // =================================================
 
-            // =========================================
-            // DELETE BUTTON
-            // =========================================
+        function deleteArt(index) {
 
-            document
-                .getElementById(
-                    "settingsDeleteButton"
-                )
-                .onclick =
-                function() {
+            const art = userArts[index];
 
-                    deleteArt(index);
+            if (!art) return;
 
-                };
+            const confirmDelete = confirm(
+                'Delete "' + (art.title || "Untitled") + '"?'
+            );
+
+            if (!confirmDelete) return;
+
+            fetch(`{{ url('/arts') }}/${art.id}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Gagal menghapus art.');
+                }
+                userArts.splice(index, 1);
+                closeArtSettings();
+                renderArts();
+                alert("Art berhasil dihapus.");
+            })
+            .catch(() => {
+                alert("Terjadi kesalahan saat menghapus art.");
+            });
 
         }
 
@@ -2864,37 +2884,35 @@
 
 
 
-        // =================================================
+       // =================================================
         // RESET PROFILE + ALL ARTS
-        // =================================================
-        //
-        // Data dummy dari localStorage sudah dihapus.
-        //
-        // Data reset harus dikirim ke server, karena data profil
-        // & karya sudah ada di database.
-        // Contoh:
-        //
-        //     fetch('/profile/reset', {
-        //         method: 'DELETE',
-        //         headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
-        //     }).then(() => window.location.reload());
-        //
         // =================================================
 
         function resetEverything() {
 
-            const confirmReset =
-                confirm(
-                    "Reset profile dan semua art?\n\nSemua data profile dan karya akan dihapus."
-                );
-
+            const confirmReset = confirm(
+                "Reset profile dan semua art?\n\nSemua data profile dan karya akan dihapus."
+            );
 
             if (!confirmReset) return;
 
-
-            // Refresh
-
-            location.reload();
+            fetch("{{ route('profile.reset') }}", {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Gagal mereset profile.');
+                }
+                alert("Profile dan semua art berhasil direset.");
+                location.reload();
+            })
+            .catch(() => {
+                alert("Terjadi kesalahan saat mereset profile.");
+            });
 
         }
 
@@ -2903,27 +2921,25 @@
         // =================================================
         // LOGOUT
         // =================================================
-        //
-        // Ganti dengan AuthController@logout(),
-        // atau form POST ke route logout.
-        //
-        // =================================================
 
         function logout() {
 
-            const confirmLogout =
-                confirm(
-                    "Are you sure you want to logout?"
-                );
-
+            const confirmLogout = confirm(
+                "Are you sure you want to logout?"
+            );
 
             if (!confirmLogout) return;
 
-
-            // Masuk kembali ke login
-
-            window.location.href =
-                "{{ route('login') }}";
+            fetch("{{ route('logout') }}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .finally(() => {
+                window.location.href = "{{ route('login') }}";
+            });
 
         }
 

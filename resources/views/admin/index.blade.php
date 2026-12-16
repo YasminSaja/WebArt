@@ -1540,46 +1540,89 @@ function askDeleteArtist() {
 }
 
 
-function confirmDelete() {
 
-    const url = deleteType === 'art'
-        ? `{{ url('/admin/arts') }}/${deleteId}`
-        : `{{ url('/admin/users') }}/${deleteId}`;
+async function confirmDelete() {
 
-    fetch(url, {
-        method: 'DELETE',
-        headers: {
-            'X-CSRF-TOKEN': "{{ csrf_token() }}",
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
-        }
-    })
-        .then(r => r.json().then(data => ({ ok: r.ok, data })))
-        .then(({ ok, data }) => {
+    if (!deleteType || !deleteId) {
+        alert('Data yang akan dihapus tidak ditemukan.');
+        return;
+    }
 
-            if (!ok) {
-                alert(data.message || 'Gagal hapus.');
-                return;
+    const deletingType = deleteType;
+    const deletingId = deleteId;
+
+    const url = deletingType === 'art'
+        ? `{{ url('/admin/arts') }}/${deletingId}`
+        : `{{ url('/admin/users') }}/${deletingId}`;
+
+    try {
+        const response = await fetch(url, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': "{{ csrf_token() }}",
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
             }
-
-            if (deleteType === 'art') {
-                arts = arts.filter(a => String(a.id) !== String(deleteId));
-            } else {
-                arts = arts.filter(a => String(a.artistId) !== String(deleteId));
-                artists = artists.filter(a => String(a.id) !== String(deleteId));
-                pendingUsers = pendingUsers.filter(u => String(u.id) !== String(deleteId));
-            }
-
-            closeModal('deleteModal');
-
-            currentArtId = null;
-            currentArtistId = null;
-            deleteType = null;
-            deleteId = null;
-
-            refreshAll();
         });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            alert(data.message || 'Gagal menghapus data.');
+            return;
+        }
+
+        if (deletingType === 'art') {
+
+            arts = arts.filter(
+                art => String(art.id) !== String(deletingId)
+            );
+
+            // Hapus karya dari daftar karya milik artist.
+            artists = artists.map(artist => {
+                const remainingArts = artist.arts.filter(
+                    art => String(art.id) !== String(deletingId)
+                );
+
+                return {
+                    ...artist,
+                    arts: remainingArts,
+                    artworks: remainingArts.length
+                };
+            });
+
+        } else {
+
+            arts = arts.filter(
+                art => String(art.artistId) !== String(deletingId)
+            );
+
+            artists = artists.filter(
+                artist => String(artist.id) !== String(deletingId)
+            );
+
+            pendingUsers = pendingUsers.filter(
+                user => String(user.id) !== String(deletingId)
+            );
+        }
+
+        closeModal('deleteModal');
+
+        currentArtId = null;
+        currentArtistId = null;
+        deleteType = null;
+        deleteId = null;
+
+        refreshAll();
+
+        alert(data.message || 'Data berhasil dihapus.');
+
+    } catch (error) {
+        console.error('Delete error:', error);
+        alert('Terjadi kesalahan saat menghapus data. Periksa koneksi dan coba lagi.');
+    }
 }
+
 
 
 

@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Support\FrontendData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
 
 class AdminController extends Controller
 {
@@ -32,6 +32,7 @@ class AdminController extends Controller
             ->latest()
             ->get();
 
+        // Ambil semua karya langsung dari database.
         $arts = Karya::with(['user', 'kategori'])
             ->latest()
             ->get();
@@ -49,24 +50,32 @@ class AdminController extends Controller
             'artsData' => FrontendData::arts($arts),
             'artistsData' => $this->artistData($artists),
             'usersData' => $this->userData(
-                $pendingUsers->concat($approvedUsers)->concat($rejectedUsers)
+                $pendingUsers
+                    ->concat($approvedUsers)
+                    ->concat($rejectedUsers)
             ),
-
-            // Dipakai Blade untuk membuat tombol filter kategori
-            // di halaman Arts. Kalau kategori baru ditambah di
-            // database, tombolnya otomatis ikut muncul.
             'categories' => Kategori::all(),
         ]);
     }
 
     /**
-     * Bentuk data artist untuk dashboard.
-     *
-     * Bedanya dengan FrontendData::artists(): di dashboard,
-     * tiap artist juga perlu daftar karya mini-nya (id + gambar).
-     *
-     * @param  Collection<int, User>  $artists
-     * @return Collection<int, array<string, mixed>>
+     * Mengambil foto profil dari kolom yang tersedia.
+     */
+    private function profilePhoto(User $artist): ?string
+    {
+        if (Schema::hasColumn('users', 'profile_photo')) {
+            return $artist->getAttribute('profile_photo');
+        }
+
+        if (Schema::hasColumn('users', 'foto_profil')) {
+            return $artist->getAttribute('foto_profil');
+        }
+
+        return null;
+    }
+
+    /**
+     * Data artist untuk dashboard.
      */
     private function artistData($artists)
     {
@@ -74,23 +83,22 @@ class AdminController extends Controller
             'id' => $artist->id_user,
             'name' => $artist->name,
             'bio' => $artist->bio ?? 'No bio yet.',
-            'photo' => $artist->foto_profil,
+            'photo' => FrontendData::imageUrl(
+                $this->profilePhoto($artist)
+            ),
             'artworks' => $artist->karyas_count,
             'date' => $artist->created_at?->toIso8601String() ?? '',
             'arts' => $artist->karyas->map(fn (Karya $art) => [
                 'id' => $art->id_karya,
-                'image' => $art->file_gambar
-                    ? Storage::url($art->file_gambar)
-                    : '',
+                'image' => FrontendData::imageUrl(
+                    $art->file_gambar
+                ),
             ])->values(),
         ])->values();
     }
 
     /**
-     * Bentuk data user untuk daftar pending di dashboard.
-     *
-     * @param  Collection<int, User>  $users
-     * @return Collection<int, array<string, mixed>>
+     * Data user untuk daftar pending.
      */
     private function userData($users)
     {
@@ -98,16 +106,13 @@ class AdminController extends Controller
             'id' => $user->id_user,
             'nama' => $user->name,
             'email' => $user->email,
-
-            // ISO 8601 supaya JavaScript bisa memformatnya
-            // dengan formatDateTime() (tanggal + jam).
             'tanggal' => $user->created_at?->toIso8601String() ?? '',
             'status' => $user->status,
         ])->values();
     }
 
     /**
-     * Menyetujui user.
+     * Menyetujui pendaftaran user.
      */
     public function approve(Request $request, $id)
     {
@@ -132,7 +137,7 @@ class AdminController extends Controller
     }
 
     /**
-     * Menolak user.
+     * Menolak pendaftaran user.
      */
     public function reject(Request $request, $id)
     {
@@ -157,32 +162,73 @@ class AdminController extends Controller
     }
 
     /**
-     * Menghapus user.
+     * Menghapus file karya dari public/storage.
+     */
+    private function deleteArtworkFile(?string $path): void
+    {
+        if (!$path) {
+            return;
+        }
+
+        // Cegah path keluar dari folder storage.
+        $path = ltrim(str_replace('\\', '/', $path), '/');
+
+        if (str_contains($path, '..')) {
+            return;
+        }
+
+        $filePath = public_path('storage/' . $path);
+
+        if (is_file($filePath)) {
+            unlink($filePath);
+        }
+    }
+
+    /**
+     * Menghapus file foto profil.
+     */
+    private function deleteProfilePhoto(?string $path): void
+    {
+        if (!$path) {
+            return;
+        }
+
+        $path = ltrim(str_replace('\\', '/', $path), '/');
+
+        if (str_contains($path, '..')) {
+            return;
+        }
+
+        $filePath = public_path('storage/' . $path);
+
+        if (is_file($filePath)) {
+            unlink($filePath);
+        }
+    }
+
+    /**
+     * Menghapus akun artist beserta seluruh karyanya.
      */
     public function destroyUser(Request $request, $id)
     {
         $user = User::where('role', 'user')
             ->findOrFail($id);
 
-        // Hapus karya milik user ini lebih dulu (ada foreign key).
         foreach ($user->karyas as $art) {
-            if ($art->file_gambar) {
-                Storage::disk('public')->delete($art->file_gambar);
-            }
-
+            $this->deleteArtworkFile($art->file_gambar);
             $art->delete();
         }
 
-        if ($user->profile_photo) {
-            Storage::disk('public')->delete($user->profile_photo);
-        }
+        $photo = $this->profilePhoto($user);
+
+        $this->deleteProfilePhoto($photo);
 
         $user->delete();
 
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Akun berhasil dihapus.',
+                'message' => 'Akun dan seluruh karya berhasil dihapus.',
             ]);
         }
 
