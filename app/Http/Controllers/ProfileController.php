@@ -101,27 +101,19 @@ class ProfileController extends Controller
             ->get();
     }
 
-    /**
-     * Menentukan kolom foto profil yang tersedia di database.
-     */
-    private function profilePhotoColumn(): string
+    private function profilePhotoColumn(): ?string
     {
-        if (Schema::hasColumn('users', 'profile_photo')) {
-            return 'profile_photo';
-        }
-
         if (Schema::hasColumn('users', 'foto_profil')) {
             return 'foto_profil';
         }
 
-        throw new \RuntimeException(
-            'Kolom foto profil tidak ditemukan pada tabel users.'
-        );
+        if (Schema::hasColumn('users', 'profile_photo')) {
+            return 'profile_photo';
+        }
+
+        return null;
     }
 
-    /**
-     * Memperbarui profil dan menyimpan foto ke public/storage/pp.
-     */
     public function update(Request $request)
     {
         $user = Auth::user();
@@ -136,38 +128,34 @@ class ProfileController extends Controller
         $user->bio = $request->bio;
 
         if ($request->hasFile('profile_photo')) {
-
             $column = $this->profilePhotoColumn();
 
-            $oldPhoto = $user->getAttribute($column);
+            if ($column) {
+                $oldPhoto = $user->getAttribute($column);
+                $directory = public_path('storage/profile_photos');
 
-            $directory = public_path('storage/profile_photos');
+                if (!is_dir($directory)) {
+                    mkdir($directory, 0755, true);
+                }
 
-            if (!is_dir($directory)) {
-                mkdir($directory, 0755, true);
-            }
+                $file = $request->file('profile_photo');
+                $filename = Str::uuid() . '.' .
+                    strtolower($file->getClientOriginalExtension());
 
-            $file = $request->file('profile_photo');
+                $file->move($directory, $filename);
 
-            $filename = Str::uuid() . '.' .
-                strtolower($file->getClientOriginalExtension());
-
-            $file->move($directory, $filename);
-
-            // Simpan path foto baru ke database.
-            $user->setAttribute(
-                $column,
-                'profile_photos/' . $filename
-            );
-
-            // Hapus foto lama setelah upload berhasil.
-            if ($oldPhoto) {
-                $oldPath = public_path(
-                    'storage/' . ltrim($oldPhoto, '/\\')
+                $user->setAttribute(
+                    $column,
+                    'profile_photos/' . $filename
                 );
 
-                if (is_file($oldPath)) {
-                    unlink($oldPath);
+                if ($oldPhoto) {
+                    $cleanOld = preg_replace('#^/?storage/#', '', ltrim($oldPhoto, '/\\'));
+                    $oldPath = public_path('storage/' . $cleanOld);
+
+                    if (is_file($oldPath)) {
+                        @unlink($oldPath);
+                    }
                 }
             }
         }
@@ -181,9 +169,62 @@ class ProfileController extends Controller
             ]);
         }
 
-        return back()->with(
-            'success',
-            'Profile berhasil diperbarui.'
-        );
+        return redirect()->route('user.profile')
+            ->with('success', 'Profile berhasil diperbarui.');
+    }
+
+    public function reset(Request $request)
+    {
+        $user = Auth::user();
+
+        // 1. Hapus foto profil jika ada
+        $column = $this->profilePhotoColumn();
+        if ($column) {
+            $oldPhoto = $user->getAttribute($column);
+
+            if ($oldPhoto) {
+                $cleanPhoto = preg_replace('#^/?storage/#', '', ltrim($oldPhoto, '/\\'));
+                $oldPath = public_path('storage/' . $cleanPhoto);
+
+                if (is_file($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
+
+            $user->setAttribute($column, null);
+        }
+
+        // 2. Kosongkan bio
+        if (Schema::hasColumn('users', 'bio')) {
+            $user->bio = null;
+        }
+
+        $user->save();
+
+        // 3. Hapus semua karya milik user langsung via id_user
+        $userId = $user->id_user ?? $user->id;
+        $karyas = Karya::where('id_user', $userId)->get();
+
+        foreach ($karyas as $karya) {
+            if (!empty($karya->file_gambar)) {
+                $cleanArt = preg_replace('#^/?storage/#', '', ltrim($karya->file_gambar, '/\\'));
+                $artPath = public_path('storage/' . $cleanArt);
+
+                if (is_file($artPath)) {
+                    @unlink($artPath);
+                }
+            }
+            $karya->delete();
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Profile dan semua karya berhasil direset.',
+            ]);
+        }
+
+        return redirect()->route('user.profile')
+            ->with('success', 'Profile dan semua karya berhasil direset.');
     }
 }
