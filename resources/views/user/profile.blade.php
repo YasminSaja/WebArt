@@ -1399,7 +1399,8 @@
                     @forelse ($categories as $category)
 
                         <option
-                            value="{{ $category->nama_kategori }}">
+                            value="{{ $category->nama_kategori }}"
+                            data-id="{{ $category->id_kategori }}">
                             {{ $category->nama_kategori }}
                         </option>
 
@@ -1900,7 +1901,9 @@
 
             const title = document.getElementById("editTitle").value.trim();
             const description = document.getElementById("editDescription").value.trim();
-            const category = document.getElementById("editCategory").value;
+            const categorySelect = document.getElementById("editCategory");
+            const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+            const categoryId = selectedOption ? selectedOption.getAttribute('data-id') : '';
 
             if (!title) {
                 alert("Art Name belum diisi.");
@@ -1912,29 +1915,43 @@
                 return;
             }
 
-            const art = userArts[editingArtIndex];
-            art.title = title;
-            art.description = description;
-            art.category = category;
+            if (!categoryId) {
+                alert("Category belum dipilih.");
+                return;
+            }
 
+            const art = userArts[editingArtIndex];
             const file = document.getElementById("editImage").files[0];
 
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    art.image = e.target.result;
-                    finishSaveArt();
-                };
-                reader.readAsDataURL(file);
-            } else {
-                finishSaveArt();
-            }
-        }
+            const formData = new FormData();
+            formData.append('_method', 'PUT');
+            formData.append('judul', title);
+            formData.append('deskripsi', description);
+            formData.append('id_kategori', categoryId);
 
-        function finishSaveArt() {
-            closeEditArt();
-            renderArts();
-            alert("Art berhasil diperbarui!");
+            if (file) {
+                formData.append('file_gambar', file);
+            }
+
+            fetch(`{{ url('/arts') }}/${art.id}`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: formData
+            })
+            .then(async response => {
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(err.message || 'Gagal memperbarui art.');
+                }
+                alert("Art berhasil diperbarui!");
+                location.reload();
+            })
+            .catch(error => {
+                alert(error.message || "Terjadi kesalahan saat menyimpan perubahan art.");
+            });
         }
 
         function closeEditArt() {
@@ -1993,12 +2010,16 @@
 
             if (!confirmDelete) return;
 
+            const formData = new FormData();
+            formData.append('_method', 'DELETE');
+
             fetch(`{{ url('/arts') }}/${art.id}`, {
-                method: 'DELETE',
+                method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
                     'Accept': 'application/json'
-                }
+                },
+                body: formData
             })
             .then(response => {
                 if (!response.ok) {
